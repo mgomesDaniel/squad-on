@@ -3,42 +3,442 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squad On — Seu squad tá on</title>
-<meta name="description" content="Squad On é o app para encontrar pessoas que querem jogar os mesmos jogos que você e marcar partidas juntos.">
+<title>Squad On — Seu squad tá on.</title>
+<meta name="description" content="Squad On é o app Android para encontrar pessoas que querem jogar os mesmos jogos que você, montar salas, fechar squad e marcar partidas — sem depender de jogadores aleatórios.">
+<meta name="theme-color" content="#0b0f1e">
+<meta property="og:title" content="Squad On — Seu squad tá on.">
+<meta property="og:description" content="Encontre quem quer jogar o mesmo jogo que você, na hora que você pode. Salas, match rápido, amigos, chat e squad fixo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mgomesdaniel.github.io/squad-on/">
 <style>
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#0b0f1e; color:#eef1ff; }
-  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-  .logo { font-size: 44px; font-weight: 800; letter-spacing: .5px; }
-  .logo .dot { color:#22c55e; }
-  .logo .n { color:#8b5cf6; }
-  .slogan { color:#a5b4fc; font-size: 20px; margin: 4px 0 32px; }
-  h2 { margin-top: 36px; font-size: 22px; }
-  p, li { line-height: 1.65; color:#dbe2ff; }
-  a { color:#a78bfa; }
-  footer { margin-top: 48px; color:#8b93b8; font-size: 14px; }
+  :root{
+    --bg:#0b0f1e; --bg2:#101733; --card:#151d3d; --card2:#1a2450;
+    --text:#eef1ff; --muted:#b9c2e8; --faint:#8b93b8;
+    --green:#22c55e; --green-soft:#4ade80; --purple:#8b5cf6; --purple-soft:#a78bfa;
+    --border:#2a3565; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 480px at 85% -10%, rgba(139,92,246,.28), transparent 60%),
+      radial-gradient(800px 460px at -10% 20%, rgba(34,197,94,.14), transparent 55%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.65;
+  }
+  a{color:var(--purple-soft)}
+  a:hover{color:#c4b5fd}
+  :focus-visible{outline:3px solid var(--green-soft); outline-offset:3px; border-radius:6px}
+  .skip{position:absolute; left:-9999px; top:0; background:var(--green); color:#04150a;
+        padding:10px 16px; font-weight:700; z-index:10}
+  .skip:focus{left:12px; top:12px}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+  header.topo{padding:22px 0 0}
+  .topo .wrap{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .logo{font-size:30px; font-weight:800; letter-spacing:.5px; color:var(--text); text-decoration:none}
+  .logo .dot{color:var(--green)}
+  .logo .n{color:var(--purple)}
+  nav.principal{display:flex; gap:20px; flex-wrap:wrap}
+  nav.principal a{color:var(--muted); text-decoration:none; font-weight:600}
+  nav.principal a:hover{color:var(--text)}
+  main{padding-bottom:72px}
+  section{margin-top:72px}
+  h1{font-size:clamp(38px,7vw,64px); line-height:1.08; margin:18px 0 10px; letter-spacing:-.5px}
+  h2{font-size:clamp(26px,4vw,34px); margin:0 0 10px; line-height:1.2}
+  h3{font-size:19px; margin:0 0 6px}
+  p{color:var(--muted)}
+  .hero{margin-top:56px; display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center}
+  .hero .logo-grande{font-size:clamp(44px,8vw,72px); font-weight:800; letter-spacing:.5px; line-height:1}
+  .hero .logo-grande .dot{color:var(--green)}
+  .hero .logo-grande .n{color:var(--purple)}
+  .slogan{color:var(--green-soft); font-size:clamp(20px,3.4vw,27px); font-weight:700; margin:10px 0 0}
+  .hero .descricao{font-size:18px; max-width:34em}
+  .acoes{display:flex; gap:14px; flex-wrap:wrap; margin-top:26px; align-items:center}
+  .botao-download{
+    display:inline-block; background:var(--green); color:#04150a; font-weight:800;
+    font-size:18px; padding:15px 28px; border-radius:999px; text-decoration:none;
+    box-shadow:0 8px 28px rgba(34,197,94,.35);
+  }
+  .botao-download:hover{background:var(--green-soft); color:#04150a}
+  .botao-secundario{
+    display:inline-block; border:1px solid var(--border); color:var(--text);
+    font-weight:700; padding:14px 24px; border-radius:999px; text-decoration:none;
+    background:rgba(21,29,61,.6);
+  }
+  .botao-secundario:hover{border-color:var(--purple); color:var(--text)}
+  .nota-download{font-size:14.5px; color:var(--faint); max-width:36em; margin-top:14px}
+  .nota-download strong{color:var(--muted)}
+  .selos{display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; padding:0; list-style:none}
+  .selos li{border:1px solid var(--border); border-radius:999px; padding:5px 14px;
+            font-size:14px; color:var(--muted); background:rgba(21,29,61,.55)}
+  .selos .ponto{color:var(--green-soft); font-weight:800}
+
+  /* ---------- mockups de celular desenhados só em CSS ---------- */
+  .prints{display:flex; gap:22px; justify-content:center; flex-wrap:wrap}
+  .hero .prints{justify-content:flex-end}
+  figure.print{margin:0; text-align:center}
+  figure.print figcaption{margin-top:14px; color:var(--muted); font-size:15px; max-width:250px}
+  .celular{
+    width:248px; max-width:78vw; aspect-ratio:9/18.5; margin:0 auto;
+    background:#070b18; border:2px solid #33407a; border-radius:34px;
+    padding:12px 10px; box-shadow:0 24px 60px rgba(0,0,0,.55),
+      inset 0 0 0 2px rgba(139,92,246,.18);
+    text-align:left; font-size:12.5px; line-height:1.45; color:var(--text);
+    display:flex; flex-direction:column; gap:9px; overflow:hidden;
+  }
+  .celular .camera{width:64px; height:7px; border-radius:99px; background:#232c57;
+                   margin:0 auto 2px; flex:none}
+  .celular .app-topo{display:flex; align-items:center; justify-content:space-between; padding:0 4px}
+  .celular .app-logo{font-weight:800; font-size:16px}
+  .celular .app-logo .dot{color:var(--green)}
+  .celular .app-logo .n{color:var(--purple)}
+  .celular .sino{position:relative; font-size:15px}
+  .celular .sino::after{content:""; position:absolute; top:-2px; right:-3px; width:8px; height:8px;
+                        border-radius:50%; background:var(--green)}
+  .celular .saudacao{padding:0 4px; color:var(--muted)}
+  .celular .saudacao strong{color:var(--text); display:block; font-size:14.5px}
+  .celular .match{
+    background:linear-gradient(120deg,#14532d,#166534 55%,#4c1d95);
+    border:1px solid rgba(74,222,128,.45); border-radius:16px; padding:12px;
+  }
+  .celular .match strong{display:block; font-size:15px}
+  .celular .match span{color:#d9f99d; font-size:11.5px}
+  .celular .match .ir{display:inline-block; margin-top:8px; background:var(--green); color:#04150a;
+                      font-weight:800; border-radius:99px; padding:4px 14px; font-size:12px}
+  .celular .rotulo{color:var(--faint); font-size:10.5px; font-weight:700;
+                   letter-spacing:.12em; text-transform:uppercase; padding:2px 4px 0}
+  .sala{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 12px}
+  .sala .linha1{display:flex; justify-content:space-between; align-items:center; gap:8px}
+  .sala .jogo{font-weight:800; font-size:13.5px}
+  .sala .vagas{color:var(--green-soft); font-weight:700; font-size:11.5px; white-space:nowrap}
+  .sala .meta{color:var(--muted); font-size:11.5px; margin-top:2px}
+  .avatares{display:flex; margin-top:8px; align-items:center}
+  .avatar{width:24px; height:24px; border-radius:50%; border:2px solid var(--card);
+          display:inline-flex; align-items:center; justify-content:center;
+          font-size:10px; font-weight:800; color:#0b0f1e; margin-left:-6px}
+  .avatar:first-child{margin-left:0}
+  .avatar.a{background:#4ade80}.avatar.b{background:#a78bfa}.avatar.c{background:#7dd3fc}
+  .avatar.d{background:#fbbf24}.avatar.vazia{background:transparent; border:2px dashed #46538f; color:var(--faint)}
+  .avatares .quem{margin-left:8px; color:var(--faint); font-size:11px}
+  .celular .abas{margin-top:auto; display:flex; justify-content:space-around;
+                 border-top:1px solid var(--border); padding:9px 2px 3px; color:var(--faint); font-size:10.5px}
+  .celular .abas .ativa{color:var(--green-soft); font-weight:800}
+  .amigo{display:flex; align-items:center; gap:10px; background:var(--card);
+         border:1px solid var(--border); border-radius:14px; padding:9px 12px}
+  .amigo .avatar{margin:0; width:30px; height:30px; font-size:12px; position:relative}
+  .amigo .info{flex:1; min-width:0}
+  .amigo .nome{font-weight:700; font-size:13px}
+  .amigo .status{color:var(--muted); font-size:11.5px}
+  .amigo .status .on{color:var(--green-soft); font-weight:700}
+  .amigo .chamar{background:var(--purple); color:#fff; font-weight:700; font-size:11.5px;
+                 border-radius:99px; padding:4px 12px; white-space:nowrap}
+  .bolha{max-width:84%; padding:8px 12px; border-radius:15px; font-size:12.5px}
+  .bolha .quem-fala{display:block; font-size:10.5px; font-weight:800; color:var(--green-soft); margin-bottom:1px}
+  .bolha.deles{background:var(--card2); border:1px solid var(--border); align-self:flex-start;
+               border-bottom-left-radius:4px}
+  .bolha.minha{background:#14532d; border:1px solid rgba(74,222,128,.4); align-self:flex-end;
+               border-bottom-right-radius:4px}
+  .celular .campo{margin-top:auto; border:1px solid var(--border); border-radius:99px;
+                  padding:9px 14px; color:var(--faint); background:var(--card);
+                  display:flex; justify-content:space-between}
+  .celular .campo .enviar{color:var(--green-soft); font-weight:800}
+
+  /* ---------- funcionalidades / passos ---------- */
+  .grade{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:30px}
+  .cartao{background:linear-gradient(180deg,var(--card2),var(--card));
+          border:1px solid var(--border); border-radius:var(--radius); padding:22px}
+  .cartao .icone{font-size:26px; line-height:1; margin-bottom:12px}
+  .cartao p{margin:0; font-size:15.5px}
+  .passos{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px;
+          margin-top:30px; padding:0; list-style:none; counter-reset:passo}
+  .passos li{background:rgba(21,29,61,.6); border:1px solid var(--border);
+             border-radius:var(--radius); padding:24px; position:relative}
+  .passos .numero{display:inline-flex; align-items:center; justify-content:center;
+                  width:38px; height:38px; border-radius:50%; background:var(--purple);
+                  color:#fff; font-weight:800; font-size:18px; margin-bottom:14px}
+  .passos p{margin:0; font-size:15.5px}
+  .destaque{background:linear-gradient(120deg,rgba(20,83,45,.55),rgba(76,29,149,.5));
+            border:1px solid rgba(74,222,128,.35); border-radius:20px; padding:30px}
+  .destaque p{max-width:46em}
+  footer{border-top:1px solid var(--border); margin-top:80px; padding:34px 0 48px; color:var(--faint)}
+  footer .wrap{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; align-items:center}
+  footer a{color:var(--muted)}
+  .sr-apenas{position:absolute; width:1px; height:1px; overflow:hidden;
+             clip:rect(0 0 0 0); white-space:nowrap}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:36px}
+    .hero .prints{justify-content:center}
+    section{margin-top:56px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">squad <span class="dot">●</span><span class="n">n</span></div>
-  <p class="slogan">Seu squad tá on.</p>
-  <p>O <strong>Squad On</strong> é um aplicativo para encontrar pessoas que querem jogar os mesmos jogos que você e marcar partidas juntos — sem depender de sorte com jogadores aleatórios.</p>
-  <h2>O que dá para fazer</h2>
-  <ul>
-    <li>Explorar salas abertas por jogo, com vagas, rank, plataforma e uso de microfone.</li>
-    <li>Criar chamadas de jogo e sessões agendadas, com convites e lista de espera.</li>
-    <li>Conversar com o squad dentro da sala.</li>
-    <li>Montar seu perfil gamer com jogos favoritos, horários usuais e reputação.</li>
-    <li>Entrar com Google ou Discord, sem criar senha nova.</li>
-    <li>Vincular Google e Discord na mesma conta, seguir amigos e ver quem está online ou jogando agora.</li>
-    <li>Match rápido, squad fixo semanal, notificações e call no Discord com um toque.</li>
-    <li>Trocar WhatsApp só entre amigos e só com consentimento dos dois — o número nunca fica exposto no app.</li>
-  </ul>
-  <h2>Contato</h2>
-  <p>Dúvidas, sugestões ou pedidos sobre seus dados: <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a></p>
-  <footer>
-    <p><a href="privacidade.html">Política de Privacidade</a> · Squad On</p>
-  </footer>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Squad On — página inicial">squad <span class="dot" aria-hidden="true">●</span><span class="n">n</span></a>
+    <nav class="principal" aria-label="Navegação principal">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#baixar">Baixar</a>
+      <a href="#contato">Contato</a>
+      <a href="privacidade.html">Privacidade</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+  <div class="wrap">
+
+    <section class="hero" aria-labelledby="titulo-hero" style="margin-top:56px">
+      <div>
+        <p class="logo-grande" aria-hidden="true">squad <span class="dot">●</span><span class="n">n</span></p>
+        <h1 id="titulo-hero">Seu squad tá on.</h1>
+        <p class="descricao">O <strong>Squad On</strong> é o app Android para encontrar pessoas que querem
+          jogar os mesmos jogos que você — na hora que você pode, com o rank parecido e o microfone
+          ligado. Nada de depender da sorte com jogador aleatório: você entra numa sala, fecha o
+          squad e joga.</p>
+        <div class="acoes" id="baixar">
+          <a class="botao-download" href="squad-on-v0.1.0.apk" download>⬇ Baixar o Squad On (APK)</a>
+          <a class="botao-secundario" href="#como-funciona">Como funciona</a>
+        </div>
+        <p class="nota-download">Versão <strong>0.1.0</strong> para Android, instalação direta pelo APK.
+          Enquanto o app não está na Play Store, <strong>a versão mais nova fica com o Daniel</strong> —
+          se este link não for a última versão, peça a atualizada pelo contato abaixo.
+          Ao instalar, o Android pode pedir para permitir a instalação de apps de fora da loja: é normal.</p>
+        <ul class="selos" aria-label="Resumo do app">
+          <li><span class="ponto" aria-hidden="true">●</span> Grátis</li>
+          <li>Login com Google ou Discord</li>
+          <li>Sem senha nova</li>
+          <li>WhatsApp só com consentimento dos dois</li>
+        </ul>
+      </div>
+
+      <div class="prints">
+        <figure class="print">
+          <div class="celular" aria-hidden="true">
+            <div class="camera"></div>
+            <div class="app-topo">
+              <span class="app-logo">squad <span class="dot">●</span><span class="n">n</span></span>
+              <span class="sino">🔔</span>
+            </div>
+            <div class="saudacao"><strong>E aí, Daniel 👋</strong>Tem gente jogando agora.</div>
+            <div class="match">
+              <strong>⚡ Match rápido</strong>
+              <span>A gente acha um squad pra você em segundos.</span><br>
+              <span class="ir">Procurar squad</span>
+            </div>
+            <div class="rotulo">Salas abertas agora</div>
+            <div class="sala">
+              <div class="linha1"><span class="jogo">Valorant</span><span class="vagas">2 vagas</span></div>
+              <div class="meta">Prata–Ouro · PC · 🎙️ com microfone</div>
+              <div class="avatares">
+                <span class="avatar a">D</span><span class="avatar b">E</span><span class="avatar c">R</span>
+                <span class="avatar vazia">+</span><span class="avatar vazia">+</span>
+                <span class="quem">Daniel, Edu e Rafa</span>
+              </div>
+            </div>
+            <div class="sala">
+              <div class="linha1"><span class="jogo">EA FC 26</span><span class="vagas">1 vaga</span></div>
+              <div class="meta">Clubs · PS5 · hoje às 21h</div>
+              <div class="avatares">
+                <span class="avatar d">M</span><span class="avatar a">L</span><span class="avatar b">T</span>
+                <span class="avatar vazia">+</span>
+                <span class="quem">Marcos e cia.</span>
+              </div>
+            </div>
+            <div class="abas">
+              <span class="ativa">🏠 Início</span><span>🎮 Salas</span><span>👥 Amigos</span><span>👤 Perfil</span>
+            </div>
+          </div>
+          <figcaption>Tela inicial: match rápido e salas abertas com vagas, rank e plataforma.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="funcionalidades" aria-labelledby="titulo-funcionalidades">
+      <h2 id="titulo-funcionalidades">Tudo pra fechar o squad</h2>
+      <p>Do “quem tá on?” até a call do jogo, sem sair do app — e sem expor seu número pra ninguém.</p>
+      <div class="grade">
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">🎮</div>
+          <h3>Salas por jogo</h3>
+          <p>Explore salas abertas e sessões agendadas com vagas, rank, plataforma e uso de
+            microfone. Crie sua chamada, receba convites e use a lista de espera quando lotar.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">⚡</div>
+          <h3>Match rápido</h3>
+          <p>Sem tempo de procurar? Um toque e o Squad On encontra uma sala compatível com o seu
+            jogo, rank e plataforma — ou junta você com quem também está procurando.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">🟢</div>
+          <h3>Amigos e presença</h3>
+          <p>Siga seus amigos e veja quem está online ou jogando agora, com modo invisível quando
+            você quiser só dar uma olhada. Achou alguém on? Chama pra sala na hora.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">💬</div>
+          <h3>Chat do squad</h3>
+          <p>Converse com o pessoal dentro da sala pra combinar horário, função no time e a call —
+            com atalho pra entrar no Discord com um toque.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">📅</div>
+          <h3>Squad fixo</h3>
+          <p>Curtiu o time? Monte um squad fixo semanal com dia e horário certos, presença
+            confirmada e lembrete antes da partida. O entrosamento agradece.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">🔒</div>
+          <h3>WhatsApp com consentimento mútuo</h3>
+          <p>Seu número nunca fica exposto no perfil. Ele só é liberado entre amigos quando
+            <strong>os dois</strong> aceitam compartilhar — e qualquer um pode revogar a qualquer
+            momento, escondendo o número de novo.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">🔗</div>
+          <h3>Vínculo Google + Discord</h3>
+          <p>Entre com Google ou Discord, sem criar senha nova, e vincule as duas contas na mesma
+            conta do Squad On. Pelo Discord, suas tags de PSN, Xbox e Steam podem preencher o
+            perfil automaticamente.</p>
+        </article>
+        <article class="cartao">
+          <div class="icone" aria-hidden="true">🔔</div>
+          <h3>Notificações</h3>
+          <p>Convite pra sala, amigo que entrou online, vaga que abriu na lista de espera e
+            lembrete da sessão do squad fixo — você fica sabendo na hora, sem ficar vigiando o app.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-prints">
+      <h2 id="titulo-prints">Um gostinho do app</h2>
+      <p>Ilustrações das telas principais, desenhadas aqui na página mesmo.</p>
+      <div class="prints" style="margin-top:30px">
+        <figure class="print">
+          <div class="celular" aria-hidden="true">
+            <div class="camera"></div>
+            <div class="app-topo">
+              <span class="app-logo">Amigos</span>
+              <span class="sino">🔔</span>
+            </div>
+            <div class="rotulo">Online agora</div>
+            <div class="amigo">
+              <span class="avatar a">E</span>
+              <span class="info"><span class="nome">Edu</span><br>
+              <span class="status"><span class="on">● jogando</span> Valorant</span></span>
+              <span class="chamar">Chamar</span>
+            </div>
+            <div class="amigo">
+              <span class="avatar c">R</span>
+              <span class="info"><span class="nome">Rafa</span><br>
+              <span class="status"><span class="on">● online</span> · procurando squad</span></span>
+              <span class="chamar">Chamar</span>
+            </div>
+            <div class="rotulo">Squad fixo · toda quinta, 21h</div>
+            <div class="sala">
+              <div class="linha1"><span class="jogo">Os de quinta 🎮</span><span class="vagas">4/5 confirmados</span></div>
+              <div class="meta">Próxima sessão: quinta, 21h · lembrete ativado 🔔</div>
+              <div class="avatares">
+                <span class="avatar a">D</span><span class="avatar b">E</span>
+                <span class="avatar c">R</span><span class="avatar d">M</span>
+                <span class="avatar vazia">?</span>
+                <span class="quem">falta só o Léo confirmar</span>
+              </div>
+            </div>
+            <div class="abas">
+              <span>🏠 Início</span><span>🎮 Salas</span><span class="ativa">👥 Amigos</span><span>👤 Perfil</span>
+            </div>
+          </div>
+          <figcaption>Amigos e presença: quem está online, quem está jogando e o squad fixo da semana.</figcaption>
+        </figure>
+
+        <figure class="print">
+          <div class="celular" aria-hidden="true">
+            <div class="camera"></div>
+            <div class="app-topo">
+              <span class="app-logo">Valorant · 3/5</span>
+              <span class="sino">🎧</span>
+            </div>
+            <div class="bolha deles"><span class="quem-fala">Edu</span>Bora ranked hoje? Tô on às 20h 🟢</div>
+            <div class="bolha deles"><span class="quem-fala">Rafa</span>Fechou! Falta 2, chamei o Marcos</div>
+            <div class="bolha minha">Boa! Entro na call do Discord com um toque aqui mesmo</div>
+            <div class="bolha deles"><span class="quem-fala">Marcos</span>Entrei na sala ✅ microfone ligado</div>
+            <div class="sala">
+              <div class="linha1"><span class="jogo">Sessão de hoje, 20h</span><span class="vagas">4/5</span></div>
+              <div class="meta">Prata–Ouro · PC · 🎙️ call no Discord</div>
+            </div>
+            <div class="campo"><span>Mensagem pro squad…</span><span class="enviar">Enviar</span></div>
+          </div>
+          <figcaption>Chat da sala: combine a partida e pule pra call sem trocar de app.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="como-funciona" aria-labelledby="titulo-como">
+      <h2 id="titulo-como">Como funciona</h2>
+      <ol class="passos">
+        <li>
+          <span class="numero" aria-hidden="true">1</span>
+          <h3>Entre e monte seu perfil</h3>
+          <p>Faça login com Google ou Discord — sem senha nova — e escolha seus jogos favoritos,
+            rank, plataformas e horários usuais. Se quiser, vincule as duas contas.</p>
+        </li>
+        <li>
+          <span class="numero" aria-hidden="true">2</span>
+          <h3>Ache ou crie uma sala</h3>
+          <p>Use o match rápido pra entrar num squad na hora, explore as salas abertas do seu jogo
+            ou crie a sua chamada com vagas, rank e horário.</p>
+        </li>
+        <li>
+          <span class="numero" aria-hidden="true">3</span>
+          <h3>Jogue junto — e repita</h3>
+          <p>Combine tudo no chat da sala, entre na call e jogue. Deu match com o time? Vire amigo,
+            monte o squad fixo semanal e, se os dois toparem, troquem WhatsApp com segurança.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="titulo-privacidade">
+      <div class="destaque">
+        <h2 id="titulo-privacidade">Seus dados, suas regras 🔒</h2>
+        <p>Seu número de WhatsApp nunca aparece no perfil público e só é compartilhado com
+          consentimento dos dois lados. Suas tags de jogador só aparecem pra quem está na mesma
+          sala ou sessão que você. E você pode pedir acesso, correção ou exclusão dos seus dados
+          quando quiser, conforme a LGPD.</p>
+        <p style="margin-bottom:0"><a href="privacidade.html"><strong>Ler a Política de Privacidade →</strong></a></p>
+      </div>
+    </section>
+
+    <section id="contato" aria-labelledby="titulo-contato">
+      <h2 id="titulo-contato">Contato</h2>
+      <p>Dúvidas, sugestões, problemas no app ou pedidos sobre seus dados? Fala com a gente:</p>
+      <p style="font-size:19px"><a href="mailto:daniimarquesg@gmail.com"><strong>daniimarquesg@gmail.com</strong></a></p>
+      <p>É também por esse e-mail que você pede a versão mais nova do APK enquanto o Squad On
+        não está na Play Store.</p>
+    </section>
+
+  </div>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span><strong style="color:var(--text)">squad <span style="color:var(--green)" aria-hidden="true">●</span><span style="color:var(--purple)">n</span></strong>
+      · Seu squad tá on.</span>
+    <span>
+      <a href="#baixar">Baixar o APK</a> ·
+      <a href="privacidade.html">Política de Privacidade</a> ·
+      <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a>
+    </span>
+  </div>
+</footer>
 </body>
 </html>

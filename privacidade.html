@@ -4,59 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidade — Squad On</title>
-<meta name="description" content="Como o Squad On coleta, usa e protege seus dados.">
+<meta name="description" content="Como o Squad On coleta, usa e protege seus dados: login Google/Discord, presença, WhatsApp com consentimento mútuo, notificações push, relatórios de erros e moderação, conforme a LGPD.">
+<meta name="theme-color" content="#0b0f1e">
 <style>
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#0b0f1e; color:#eef1ff; }
-  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-  .logo { font-size: 32px; font-weight: 800; }
-  .logo .dot { color:#22c55e; }
-  .logo .n { color:#8b5cf6; }
-  h1 { font-size: 28px; margin-top: 24px; }
-  h2 { margin-top: 32px; font-size: 20px; }
-  p, li { line-height: 1.65; color:#dbe2ff; }
-  a { color:#a78bfa; }
-  footer { margin-top: 48px; color:#8b93b8; font-size: 14px; }
+  :root{
+    --bg:#0b0f1e; --bg2:#101733; --card:#151d3d;
+    --text:#eef1ff; --muted:#c6cdf0; --faint:#8b93b8;
+    --green:#22c55e; --green-soft:#4ade80; --purple:#8b5cf6; --purple-soft:#a78bfa;
+    --border:#2a3565;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--text); line-height:1.65;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(800px 420px at 90% -10%, rgba(139,92,246,.25), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%);
+  }
+  a{color:var(--purple-soft)}
+  a:hover{color:#c4b5fd}
+  :focus-visible{outline:3px solid var(--green-soft); outline-offset:3px; border-radius:6px}
+  .skip{position:absolute; left:-9999px; top:0; background:var(--green); color:#04150a;
+        padding:10px 16px; font-weight:700; z-index:10}
+  .skip:focus{left:12px; top:12px}
+  main{max-width:760px; margin:0 auto; padding:44px 20px 64px}
+  .logo{font-size:32px; font-weight:800; letter-spacing:.5px; color:var(--text); text-decoration:none}
+  .logo .dot{color:var(--green)}
+  .logo .n{color:var(--purple)}
+  h1{font-size:clamp(28px,5vw,36px); margin:26px 0 6px; line-height:1.2}
+  h2{font-size:21px; margin:36px 0 8px}
+  p, li{color:var(--muted)}
+  li{margin-bottom:8px}
+  strong{color:var(--text)}
+  .atualizacao{color:var(--faint); margin-top:0}
+  .resumo{background:var(--card); border:1px solid var(--border); border-radius:16px;
+          padding:18px 22px; margin-top:24px}
+  .resumo p{margin:0}
+  footer{margin-top:52px; padding-top:22px; border-top:1px solid var(--border);
+         color:var(--faint); font-size:14.5px}
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">squad <span class="dot">●</span><span class="n">n</span></div>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<main id="conteudo">
+  <a class="logo" href="index.html" aria-label="Squad On — página inicial">squad <span class="dot" aria-hidden="true">●</span><span class="n">n</span></a>
+
   <h1>Política de Privacidade</h1>
-  <p>Última atualização: 25 de dezembro de 2026.</p>
-  <p>Esta política explica quais dados o aplicativo <strong>Squad On</strong> coleta, por que coleta e quais são os seus direitos, em conformidade com a Lei Geral de Proteção de Dados (LGPD).</p>
+  <p class="atualizacao">Última atualização: 25 de dezembro de 2026.</p>
+  <p>Esta política explica quais dados o aplicativo <strong>Squad On</strong> coleta, por que coleta
+    e quais são os seus direitos, em conformidade com a Lei Geral de Proteção de Dados
+    (LGPD — Lei nº 13.709/2018).</p>
+
+  <div class="resumo">
+    <p><strong>Resumo rápido:</strong> coletamos só o necessário para o app funcionar — seu login
+      (Google ou Discord), seu perfil gamer, suas salas, mensagens e amigos. Seu WhatsApp nunca
+      fica exposto e só é compartilhado com consentimento dos dois lados. Não vendemos seus dados
+      e não os usamos para publicidade de terceiros.</p>
+  </div>
 
   <h2>Dados que coletamos</h2>
   <ul>
-    <li><strong>Dados de login:</strong> ao entrar com Google ou Discord, recebemos seu nome, e-mail e foto de perfil da conta escolhida. Não temos acesso à sua senha.</li>
-    <li><strong>Contas conectadas (opcional):</strong> ao entrar com Discord e autorizar, lemos os nomes de usuário das contas que você vinculou ao Discord (como PlayStation Network, Xbox e Steam) para preencher suas tags de jogador.</li>
-    <li><strong>Perfil e uso do app:</strong> jogos favoritos, rank, plataformas, horários usuais, salas e sessões que você cria ou participa, mensagens enviadas nas salas, avaliações, bloqueios e denúncias.</li>
-    <li><strong>Presença e amigos:</strong> se você estiver online ou jogando algo (você pode ativar o modo invisível), quem você segue e quem segue você, notificações e registros de presença em sessões.</li>
-    <li><strong>WhatsApp (opcional e privado):</strong> se você cadastrar seu número, ele fica guardado de forma privada e nunca aparece no seu perfil público. Ele só é liberado para um amigo quando vocês dois aceitarem compartilhar um com o outro, e qualquer um dos dois pode revogar a qualquer momento, escondendo o número de novo.</li>
-    <li><strong>Contas vinculadas:</strong> você pode vincular Google e Discord à mesma conta do Squad On e desvincular quando quiser, mantendo pelo menos uma forma de entrar.</li>
+    <li><strong>Dados de login:</strong> ao entrar com Google ou Discord, recebemos seu nome,
+      e-mail e foto de perfil da conta escolhida. Não temos acesso à sua senha.</li>
+    <li><strong>Contas vinculadas:</strong> você pode vincular Google e Discord à mesma conta do
+      Squad On e desvincular quando quiser, mantendo pelo menos uma forma de entrar.</li>
+    <li><strong>Contas conectadas (opcional):</strong> ao entrar com Discord e autorizar, lemos os
+      nomes de usuário das contas que você vinculou ao Discord (como PlayStation Network, Xbox e
+      Steam) para preencher suas tags de jogador.</li>
+    <li><strong>Perfil e uso do app:</strong> jogos favoritos, rank, plataformas, horários usuais,
+      salas e sessões que você cria ou participa, mensagens enviadas nas salas, avaliações,
+      bloqueios e denúncias.</li>
+    <li><strong>Presença e amigos:</strong> se você estiver online ou jogando algo (você pode
+      ativar o modo invisível), quem você segue e quem segue você, notificações dentro do app e
+      registros de presença em sessões.</li>
+    <li><strong>WhatsApp (opcional e privado):</strong> se você cadastrar seu número, ele fica
+      guardado de forma privada e nunca aparece no seu perfil público. Ele só é liberado para um
+      amigo quando vocês dois aceitarem compartilhar um com o outro, e qualquer um dos dois pode
+      revogar a qualquer momento, escondendo o número de novo.</li>
+    <li><strong>Notificações push:</strong> para enviar avisos ao seu aparelho (convite para sala,
+      amigo online, lembrete de sessão), guardamos o <strong>token de notificação do aparelho</strong>
+      — um código gerado pelo serviço de push do Android (Firebase Cloud Messaging) que identifica
+      a instalação do app, sem revelar seu número de telefone nem sua localização. Você pode
+      desativar as notificações nas configurações do app ou do Android; ao sair da conta, o token
+      deixa de ser associado a você.</li>
+    <li><strong>Relatórios de erros:</strong> quando o app falha, podemos registrar informações
+      técnicas do erro — como a tela onde aconteceu, a mensagem de erro, a versão do app e o modelo
+      do aparelho — para corrigir o problema. Esses relatórios <strong>não incluem dados
+      pessoais</strong>: nada de nome, e-mail, mensagens, número de WhatsApp ou conteúdo do seu perfil.</li>
   </ul>
 
   <h2>Como usamos os dados</h2>
   <ul>
     <li>Permitir o login e manter sua conta e sessão.</li>
-    <li>Mostrar seu perfil, salas e mensagens para outros jogadores, conforme as configurações do app (suas tags de jogador só aparecem para quem estiver na mesma sala ou sessão que você).</li>
-    <li>Manter a segurança da comunidade, incluindo análise de denúncias e bloqueios.</li>
+    <li>Mostrar seu perfil, salas e mensagens para outros jogadores, conforme as configurações do
+      app (suas tags de jogador só aparecem para quem estiver na mesma sala ou sessão que você).</li>
+    <li>Enviar as notificações que você autorizou, como convites, presença de amigos e lembretes
+      de sessões do squad fixo.</li>
+    <li>Corrigir falhas e melhorar o app a partir dos relatórios de erros, que não contêm dados pessoais.</li>
+    <li>Manter a segurança da comunidade, incluindo a análise de denúncias e bloqueios (veja
+      “Moderação e denúncias”, abaixo).</li>
   </ul>
   <p>Não vendemos seus dados pessoais e não os usamos para publicidade de terceiros.</p>
 
+  <h2>Moderação e denúncias</h2>
+  <p>Para manter a comunidade segura, o Squad On permite <strong>denunciar</strong> usuários,
+    salas e mensagens, além de <strong>bloquear</strong> quem você não quer mais encontrar no app.
+    Ao fazer uma denúncia, guardamos o conteúdo denunciado e o contexto necessário (quem denunciou,
+    quem foi denunciado e quando) para que a moderação possa analisar o caso.</p>
+  <ul>
+    <li>Os dados de uma denúncia são usados <strong>somente</strong> para apurar a conduta e aplicar
+      as medidas cabíveis — como advertência, remoção de conteúdo ou suspensão da conta.</li>
+    <li>A identidade de quem denunciou não é revelada à pessoa denunciada.</li>
+    <li>Registros de denúncias e medidas de moderação são mantidos pelo tempo necessário para
+      apuração, prevenção de reincidência e cumprimento de obrigações legais, e depois são
+      excluídos ou anonimizados.</li>
+    <li>Se a sua conta for alvo de uma medida de moderação e você quiser contestá-la ou entender o
+      motivo, fale com a gente pelo e-mail de contato abaixo.</li>
+  </ul>
+
   <h2>Onde os dados ficam</h2>
-  <p>Os dados são armazenados em servidores do Supabase (região de São Paulo, Brasil), com regras de acesso que limitam cada usuário aos próprios dados. O login é processado pelo Google e pelo Discord, conforme as políticas dessas empresas.</p>
+  <p>Os dados são armazenados em servidores do Supabase (região de São Paulo, Brasil), com regras
+    de acesso que limitam cada usuário aos próprios dados. O login é processado pelo Google e pelo
+    Discord, e as notificações push pelo Firebase Cloud Messaging (Google), conforme as políticas
+    dessas empresas. Não compartilhamos seus dados com terceiros além desses prestadores
+    necessários ao funcionamento do app, salvo obrigação legal.</p>
+
+  <h2>Por quanto tempo guardamos</h2>
+  <p>Mantemos seus dados enquanto sua conta estiver ativa. Se você excluir a conta ou pedir a
+    exclusão dos dados, eles são removidos dos nossos servidores, exceto o que precisarmos manter
+    por obrigação legal ou para apuração de denúncias em andamento, pelo prazo estritamente
+    necessário. Tokens de notificação de aparelhos que não usam mais o app são descartados.</p>
 
   <h2>Seus direitos</h2>
-  <p>Você pode solicitar acesso, correção ou exclusão dos seus dados, bem como excluir sua conta, pelo e-mail <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a>. Responderemos em prazo razoável, conforme a LGPD.</p>
+  <p>Conforme a LGPD, você pode solicitar acesso, correção, portabilidade ou exclusão dos seus
+    dados, revogar consentimentos (como o compartilhamento do WhatsApp e as notificações) e
+    excluir sua conta. Para isso, escreva para
+    <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a>.
+    Responderemos em prazo razoável, conforme a LGPD.</p>
 
   <h2>Menores de idade</h2>
-  <p>O Squad On não é direcionado a menores de 13 anos. Se identificarmos dados de menor sem consentimento adequado, eles serão excluídos.</p>
+  <p>O Squad On não é direcionado a menores de 13 anos. Se identificarmos dados de menor sem
+    consentimento adequado, eles serão excluídos.</p>
 
   <h2>Alterações</h2>
-  <p>Esta política pode ser atualizada. Mudanças relevantes serão comunicadas no aplicativo ou nesta página, com a data de atualização no topo.</p>
+  <p>Esta política pode ser atualizada. Mudanças relevantes serão comunicadas no aplicativo ou
+    nesta página, com a data de atualização no topo.</p>
+
+  <h2>Contato</h2>
+  <p>Dúvidas sobre esta política ou sobre seus dados:
+    <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a></p>
 
   <footer>
-    <p><a href="index.html">Página inicial</a> · Squad On · Contato: <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a></p>
+    <p><a href="index.html">Página inicial</a> · Squad On · Contato:
+      <a href="mailto:daniimarquesg@gmail.com">daniimarquesg@gmail.com</a></p>
   </footer>
 </main>
 </body>
