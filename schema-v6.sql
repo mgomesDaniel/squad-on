@@ -1,5 +1,5 @@
 -- ============================================================
--- Squad On 0.1.2 — schema v6: cache de capas de jogos (RAWG)
+-- Squad On 0.1.3 — schema v6: cache de capas de jogos (RAWG)
 -- Supabase Dashboard > SQL Editor > cole tudo e execute.
 -- Idempotente e sem apagar dados.
 --
@@ -35,5 +35,16 @@ create policy game_covers_select on public.game_covers
 revoke all on table public.game_covers from anon;
 grant select on table public.game_covers to authenticated;
 grant all on table public.game_covers to service_role;
+
+-- capa só https (defesa em profundidade; app e função também conferem)
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conname = 'game_covers_cover_url_https') then
+    alter table public.game_covers
+      add constraint game_covers_cover_url_https
+      check (cover_url is null or cover_url like 'https://%') not valid;
+  end if;
+end $$;
 
 notify pgrst, 'reload schema';
