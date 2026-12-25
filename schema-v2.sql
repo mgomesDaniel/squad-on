@@ -92,14 +92,15 @@ drop policy if exists follows_delete on public.follows;
 create policy follows_delete on public.follows
   for delete to authenticated using (follower_id = auth.uid());
 
--- notificações: só o dono lê/marca como lida; inserção pelo
--- app autenticado (para avisar outra pessoa) e por triggers.
+-- notificações: só o dono lê/marca como lida; inserção direta
+-- só para si mesmo (avisos para outra pessoa vêm dos triggers,
+-- para ninguém conseguir encher a caixa de outro de spam).
 drop policy if exists notifications_select on public.notifications;
 create policy notifications_select on public.notifications
   for select to authenticated using (user_id = auth.uid());
 drop policy if exists notifications_insert on public.notifications;
 create policy notifications_insert on public.notifications
-  for insert to authenticated with check (true);
+  for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists notifications_update on public.notifications;
 create policy notifications_update on public.notifications
   for update to authenticated using (user_id = auth.uid())
@@ -162,7 +163,13 @@ create policy attendance_update on public.session_attendance
                 where s.id = session_id and s.host_id = auth.uid())
     or exists (select 1 from public.recurring_sessions r
                 where r.id = recurring_id and r.host_id = auth.uid())
-  ) with check (true);
+  ) with check (
+    user_id = auth.uid()
+    or exists (select 1 from public.sessions s
+                where s.id = session_id and s.host_id = auth.uid())
+    or exists (select 1 from public.recurring_sessions r
+                where r.id = recurring_id and r.host_id = auth.uid())
+  );
 drop policy if exists attendance_delete on public.session_attendance;
 create policy attendance_delete on public.session_attendance
   for delete to authenticated using (user_id = auth.uid());
@@ -316,7 +323,13 @@ create policy whatsapp_consents_select on public.whatsapp_consents
   for select to authenticated using (owner_id = auth.uid() or other_id = auth.uid());
 drop policy if exists whatsapp_consents_insert on public.whatsapp_consents;
 create policy whatsapp_consents_insert on public.whatsapp_consents
-  for insert to authenticated with check (owner_id = auth.uid());
+  for insert to authenticated with check (
+    owner_id = auth.uid()
+    and exists (select 1 from public.follows f
+                 where f.follower_id = owner_id and f.following_id = other_id)
+    and exists (select 1 from public.follows f2
+                 where f2.follower_id = other_id and f2.following_id = owner_id)
+  );
 drop policy if exists whatsapp_consents_delete on public.whatsapp_consents;
 create policy whatsapp_consents_delete on public.whatsapp_consents
   for delete to authenticated using (owner_id = auth.uid());
@@ -357,3 +370,46 @@ begin
   end loop;
 end;
 $$;
+
+-- pedido de WhatsApp avisa a outra pessoa (trigger, sem spam direto)
+create or replace function public.on_whatsapp_consent()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+declare v_name text;
+begin
+  select display_name into v_name from public.profiles where id = new.owner_id;
+  perform public.notify_user(new.other_id, 'whatsapp_request',
+    'Pedido de WhatsApp',
+    coalesce(v_name, 'Um amigo') || ' quer trocar WhatsApp com você no Squad On. O número só aparece se os dois aceitarem.',
+    jsonb_build_object('from_id', new.owner_id));
+  return new;
+end;
+$$;
+drop trigger if exists whatsapp_consents_notify on public.whatsapp_consents;
+create trigger whatsapp_consents_notify
+after insert on public.whatsapp_consents
+for each row execute function public.on_whatsapp_consent();
+
+-- capacidade do squad fixo: ninguém entra além do limite
+create or replace function public.enforce_recurring_capacity()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+declare cap int; total int;
+begin
+  select capacity into cap from public.recurring_sessions where id = new.recurring_id for update;
+  if cap is null then raise exception 'Squad fixo não encontrado.'; end if;
+  select count(*) into total from public.recurring_members where recurring_id = new.recurring_id;
+  -- o anfitrião conta como membro mesmo sem linha em recurring_members
+  if not exists (select 1 from public.recurring_members m
+                  join public.recurring_sessions r on r.id = m.recurring_id
+                 where m.recurring_id = new.recurring_id and m.user_id = r.host_id) then
+    total := total + 1;
+  end if;
+  if total >= cap then raise exception 'Este squad fixo já está cheio.'; end if;
+  return new;
+end;
+$$;
+drop trigger if exists recurring_members_capacity on public.recurring_members;
+create trigger recurring_members_capacity
+before insert on public.recurring_members
+for each row execute function public.enforce_recurring_capacity();
