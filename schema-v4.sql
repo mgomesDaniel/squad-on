@@ -27,7 +27,12 @@
 --      trigger de espelhamento (name<-title, owner_id<-host_id,
 --      code gerado) para linhas antigas e novas;
 --   2. em TODAS as 16 tabelas, coluna fora do formato do app
---      perde o NOT NULL (legado nunca barra insert do app);
+--      perde o NOT NULL (legado nunca barra insert do app),
+--      EXCETO coluna de chave primária ou de índice único:
+--      PK não pode perder o NOT NULL (42P16 — foi o erro ao
+--      aplicar no banco real, onde whatsapp_consents legada
+--      tem viewer_id na PK) e índice único é estrutura que
+--      não se mexe numa migração de compatibilidade;
 --   3. policies RESTRICTIVE legadas são removidas e as
 --      policies do app de rooms/room_members/private_contacts
 --      são recriadas;
@@ -78,7 +83,11 @@ for each row execute function public.sync_room_legacy();
 
 -- 2) nenhuma coluna legada (fora do formato do app) barra insert:
 -- perde o NOT NULL em todas as 16 tabelas. As colunas do app
--- mantêm as regras dos schemas anteriores.
+-- mantêm as regras dos schemas anteriores. Coluna de chave
+-- primária ou de índice único fica de fora: PK não aceita
+-- DROP NOT NULL (42P16, ex.: viewer_id na PK legada de
+-- whatsapp_consents no banco real) e índice único não se
+-- altera aqui por segurança.
 do $$
 declare
   known text[] := array[
@@ -102,12 +111,26 @@ declare
   c record;
 begin
   for c in
-    select table_name, column_name
-      from information_schema.columns
-     where table_schema = 'public'
-       and table_name = any(tables)
-       and is_nullable = 'NO'
-       and not (column_name = any(known))
+    select col.table_name, col.column_name
+      from information_schema.columns col
+     where col.table_schema = 'public'
+       and col.table_name = any(tables)
+       and col.is_nullable = 'NO'
+       and not (col.column_name = any(known))
+       -- nunca mexer em coluna de PK ou de índice único
+       and not exists (
+         select 1
+           from pg_index idx
+           join pg_class tbl on tbl.oid = idx.indrelid
+           join pg_namespace nsp on nsp.oid = tbl.relnamespace
+           join pg_attribute att
+             on att.attrelid = tbl.oid
+            and att.attnum = any(idx.indkey)
+          where nsp.nspname = 'public'
+            and tbl.relname = col.table_name
+            and att.attname = col.column_name
+            and (idx.indisprimary or idx.indisunique)
+       )
   loop
     execute format('alter table public.%I alter column %I drop not null',
                    c.table_name, c.column_name);
